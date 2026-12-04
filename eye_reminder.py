@@ -314,11 +314,17 @@ class EmbossLabel(QLabel):
         self.update()
 
     def paintEvent(self, event):
+        painter = QPainter(self)
+        # WA_TranslucentBackground 下 Qt 不会替控件擦背景，必须自己清。
+        # 否则 DPI/缩放变化导致字位或字号变化时，旧字形会留在原地形成重影。
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Source)
+        painter.fillRect(self.rect(), Qt.GlobalColor.transparent)
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
+
         text = self.text()
         if not text:
             return
 
-        painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setRenderHint(QPainter.RenderHint.TextAntialiasing)
 

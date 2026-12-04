@@ -11,7 +11,7 @@
 #define MyAppNameEn "EyeReminder"
 #define MyAppPublisher "EyeReminder"
 #define MyAppExeName "EyeReminder.exe"
-#define MyAppUrl "https://github.com/"
+#define MyAppUrl "https://github.com/frankshi01/eye-reminder"
 
 #ifndef MyAppVersion
   #define MyAppVersion "1.0.0"
