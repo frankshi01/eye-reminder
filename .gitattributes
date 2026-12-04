@@ -1,0 +1,15 @@
+* text=auto
+
+# 源码统一用 LF，避免 Windows 下 CRLF 混入
+*.py   text eol=lf
+*.md   text eol=lf
+*.yml  text eol=lf
+*.yaml text eol=lf
+*.iss  text eol=lf
+*.txt  text eol=lf
+*.spec text eol=lf
+
+# 二进制资源不做换行转换
+*.png binary
+*.ico binary
+*.exe binary
