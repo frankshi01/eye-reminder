@@ -251,7 +251,7 @@ class EmbossLabel(QLabel):
         self._soft = 3
         self._gloss = 70
         self._glow = None
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, False)
 
         # 悬停：整体上浮一点 + 落影加深 + 一道白光从左扫到右
         self._hover = 0.0
@@ -315,11 +315,8 @@ class EmbossLabel(QLabel):
 
     def paintEvent(self, event):
         painter = QPainter(self)
-        # WA_TranslucentBackground 下 Qt 不会替控件擦背景，必须自己清。
-        # 否则 DPI/缩放变化导致字位或字号变化时，旧字形会留在原地形成重影。
-        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Source)
-        painter.fillRect(self.rect(), Qt.GlobalColor.transparent)
-        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
+        # Qt 自动清理并重绘标签背景。手动向透明控件填透明色，在部分
+        # Windows 渲染后端会留下黑底，因此这里不接管背景合成。
 
         text = self.text()
         if not text:
@@ -363,42 +360,34 @@ class EmbossLabel(QLabel):
             pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
             painter.strokePath(path, pen)
 
-        # 立体效果只给大字号（标题、计时数字）：1 像素实体侧面 + 多层低透明偏移
-        # 模拟柔和落影，再加一圈只在外侧可见的受光/背光边。小字号只留极淡一层，
-        # 免得笔画糊成一团。
+        # 立体效果只给大字号（标题、计时数字）：只画一层短阴影，
+        # 用「下移轮廓 - 原轮廓」裁掉正文覆盖区，不再叠放多层完整字形。
+        # 中文笔画密集，重复字形即使透明度低，也会在笔画边缘形成重影。
         point = self.font().pointSizeF() or 12.0
-        deep = 1.0 + 0.9 * self._hover
+        deep = 1.0 + 0.15 * self._hover
         if point >= 16.0:
-            painter.save()
-            painter.translate(0, 1)
-            painter.fillPath(path, self._extrude)
-            painter.restore()
+            shadow_path = QPainterPath(path)
+            shadow_path.translate(0.0, 0.65)
+            shadow_path = shadow_path.subtracted(path)
 
-            if self._soft >= 3:
-                layers = ((2, 0.55), (3, 0.32), (4, 0.18))
-            else:
-                layers = ((1.6, 0.42), (2.8, 0.18))
-            for dy, factor in layers:
-                soft = QColor(self._shadow)
-                soft.setAlpha(max(6, min(255, int(self._shadow.alpha() * factor * deep))))
-                painter.save()
-                painter.translate(0, dy)
-                painter.fillPath(path, soft)
-                painter.restore()
+            shadow = QColor(self._shadow)
+            factor = 0.42 if self._soft >= 3 else 0.28
+            shadow.setAlpha(max(4, min(255, int(shadow.alpha() * factor * deep))))
+            painter.fillPath(shadow_path, shadow)
 
-            painter.save()
-            painter.translate(0, -1)
+            # 高光不再画完整文字副本，只描一条很淡的内侧上缘。
             lit = QColor(self._highlight)
-            lit.setAlpha(min(255, int(lit.alpha() * (1.0 + 0.6 * self._hover))))
-            painter.fillPath(path, lit)
-            painter.restore()
+            lit.setAlpha(max(4, min(255, int(lit.alpha() * 0.45))))
+            pen = QPen(lit, 0.45)
+            pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+            painter.strokePath(path, pen)
         else:
-            soft = QColor(self._shadow)
-            soft.setAlpha(max(4, min(255, int(self._shadow.alpha() * 0.28 * deep))))
-            painter.save()
-            painter.translate(0, 1)
-            painter.fillPath(path, soft)
-            painter.restore()
+            shadow_path = QPainterPath(path)
+            shadow_path.translate(0.0, 0.55)
+            shadow_path = shadow_path.subtracted(path)
+            shadow = QColor(self._shadow)
+            shadow.setAlpha(max(4, min(255, int(shadow.alpha() * 0.18 * deep))))
+            painter.fillPath(shadow_path, shadow)
 
         # 悬停时颜色本身也往白色偏一点，比只叠加高光更容易看出来
         white = QColor(255, 255, 255)
