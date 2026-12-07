@@ -38,8 +38,8 @@ winget install EyeReminder.EyeReminder
 ### 方式三：源码运行
 
 ```powershell
-git clone <本仓库地址>
-cd eye_reminder
+git clone https://github.com/frankshi01/eye-reminder.git
+cd eye-reminder
 pip install -r requirements.txt
 python eye_reminder.py
 ```
@@ -84,7 +84,7 @@ packaging/installer.iss    Inno Setup 安装脚本
 packaging/version_info.txt Windows 文件版本信息
 tools/make_icon.py         图标生成
 tools/shot.py              截图生成
-.github/workflows/         tag 触发的自动发版（当前仅本地保留，未纳入仓库）
+.github/workflows/         tag 触发的 GitHub Actions 自动发版
 ```
 
 ## 已知限制
