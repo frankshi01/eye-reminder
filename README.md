@@ -84,7 +84,7 @@ packaging/installer.iss    Inno Setup 安装脚本
 packaging/version_info.txt Windows 文件版本信息
 tools/make_icon.py         图标生成
 tools/shot.py              截图生成
-.github/workflows/         tag 触发的 GitHub Actions 自动发版
+.github/workflows/         自动发版配置（待授权启用）
 ```
 
 ## 已知限制
